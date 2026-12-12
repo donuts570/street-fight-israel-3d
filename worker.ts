@@ -22,7 +22,7 @@ export class RoomHub {
 
     if (url.pathname === "/maintenance" && request.method === "GET") {
       const enabled = await this.state.storage.get("maintenanceEnabled");
-      return Response.json({ enabled: enabled !== false }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ enabled: enabled === true }, { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/maintenance" && request.method === "POST") {
       const body = await request.json().catch(() => ({})) as any;
