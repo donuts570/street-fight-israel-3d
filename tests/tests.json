@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Choose a fighter and create a room",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": [
+      "character selection including new fighters",
+      "room creation",
+      "shareable room code",
+      "mobile lobby"
+    ],
+    "description": "Checks fighter selection and room creation on a phone.",
+    "steps": [
+      "Open fighter selection",
+      "Choose Jeffrey, Didi, or Kim",
+      "Enter a nickname",
+      "Tap Create room"
+    ],
+    "expected": "The chosen fighter is selected and a waiting room displays a shareable code."
+  },
+  {
+    "name": "Join from a second device with smooth live updates",
+    "viewport": "mobile",
+    "covers": [
+      "room join",
+      "two-device multiplayer",
+      "WebSocket live updates",
+      "smoothed remote movement"
+    ],
+    "description": "Checks two devices receive live room updates and remote movement is interpolated.",
+    "setup": [
+      "Actor A creates a room and shares the code"
+    ],
+    "steps": [
+      "Actor B opens the game on another device",
+      "Actor B enters the room code and joins",
+      "Actor A moves repeatedly"
+    ],
+    "expected": "Both devices show the same fight, and remote movement appears smooth without waiting for page refresh."
+  },
+  {
+    "name": "Jeffrey ultimate buffs damage and changes arena",
+    "viewport": "mobile",
+    "covers": [
+      "Jeffrey 160 HP",
+      "five-second arena background",
+      "Jeffrey ultimate sound",
+      "double damage during ultimate"
+    ],
+    "description": "Checks Jeffrey's temporary arena effect and damage boost.",
+    "steps": [
+      "Open fighter selection",
+      "Choose Jeffrey",
+      "Charge and activate the ultimate",
+      "Attack while the effect is active"
+    ],
+    "expected": "The arena background changes for five seconds, the sound plays, and Jeffrey deals double damage during the effect."
+  },
+  {
+    "name": "Didi ranged rifle and transformed projectile",
+    "viewport": "mobile",
+    "covers": [
+      "Didi rifle-only attacks",
+      "normal projectile image",
+      "five-second ultimate projectile image",
+      "double damage during ultimate",
+      "no ultimate sound"
+    ],
+    "description": "Checks Didi uses ranged shots instead of melee and transforms projectiles during the ultimate.",
+    "steps": [
+      "Choose Didi",
+      "Fire at an opponent from across the arena",
+      "Activate the ultimate",
+      "Fire again during the five-second effect"
+    ],
+    "expected": "Didi fires projectiles instead of punches or kicks; the projectile image changes during the ultimate and damage doubles without an ultimate sound."
+  },
+  {
+    "name": "Kim tank ultimate and health",
+    "viewport": "mobile",
+    "covers": [
+      "Kim 180 HP",
+      "tank crosses arena",
+      "70 damage to opponent only",
+      "Kim ultimate sound"
+    ],
+    "description": "Checks Kim's tank ultimate affects only the opponent.",
+    "steps": [
+      "Choose Kim",
+      "Charge and activate the ultimate"
+    ],
+    "expected": "A tank crosses the arena, plays its sound, and deals 70 damage only to the opponent."
+  },
+  {
+    "name": "Pirate token unlocks new secret variants",
+    "viewport": "mobile",
+    "covers": [
+      "Pirate Shop Token drop",
+      "Jeffrey secret variant",
+      "Didi secret variant",
+      "Kim secret variant",
+      "triple HP and damage"
+    ],
+    "description": "Checks new characters can be unlocked as three-times-stronger pirate secret variants.",
+    "steps": [
+      "Win with Jeffrey, Didi, or Kim",
+      "Open the victory chest",
+      "Use a Pirate Shop Token"
+    ],
+    "expected": "The token unlocks the matching secret variant with triple base HP and attack."
+  },
+  {
+    "name": "Daily and weekly quests",
+    "viewport": "mobile",
+    "covers": [
+      "daily quest progress",
+      "weekly quest progress",
+      "XP rewards",
+      "daily reset",
+      "weekly reset"
+    ],
+    "description": "Checks quest counters and XP rewards.",
+    "steps": [
+      "Perform attacks and use an ultimate",
+      "Win bot matches",
+      "Inspect daily and weekly quests"
+    ],
+    "expected": "Completed daily and weekly quests award XP and reset on schedule."
+  }
+]

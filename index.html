@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#071018"/>
+  <title>מכות רחוב — Arcade Duel</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#071018;color:#f4f7fb;font-family:Arial,sans-serif}
+    #startup-fallback{min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;padding:28px;gap:12px}
+    #startup-fallback h1{margin:0;font-size:28px}
+    #startup-fallback p{margin:0;color:#c4d0dc}
+    #startup-fallback small{color:#8fa2b5}
+  </style>
+</head>
+<body>
+  <div id="root">
+    <main id="startup-fallback" dir="rtl">
+      <h1>⚔ מכות רחוב</h1>
+      <p>טוען את המשחק...</p>
+      <small>אם המסך הזה לא מתחלף, המשחק לא הצליח להפעיל את קובצי האפליקציה.</small>
+    </main>
+  </div>
+  <script type="module" src="./src/main.tsx"></script>
+</body>
+</html>
