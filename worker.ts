@@ -1,4 +1,5 @@
 import { gameRoutes } from "./backend/game";
+import { judge } from "./judge";
 import { setDbEnv, error } from "./backend/cloudflare-db";
 
 interface Env {
@@ -121,6 +122,8 @@ export default {
         return new Response("3D model asset unavailable", { status: 502 });
       }
     }
+
+    if (url.pathname === "/api/eretz-judge" && request.method === "POST") return judge(request, env);
 
     const eretz = url.pathname.match(/^\/api\/eretz\/(\d{5})$/);
     if (eretz) return env.ROOM_HUB.get(env.ROOM_HUB.idFromName("eretz-" + eretz[1])).fetch(request);

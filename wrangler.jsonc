@@ -6,6 +6,7 @@
   "vars": {
     "SUPABASE_URL": "https://imqprczjlwwfstaynaxb.supabase.co"
   },
+  "ai": { "binding": "AI" },
   "durable_objects": {
     "bindings": [
       { "name": "ROOM_HUB", "class_name": "RoomHub" }

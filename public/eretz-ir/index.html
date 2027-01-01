@@ -18,6 +18,7 @@ button,select,input,.cats label{min-height:48px;touch-action:manipulation}
 .stopbar{position:sticky;bottom:0;background:var(--card);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 #form input{scroll-margin:110px 0 100px}
 .spin{font-size:130px;font-weight:800;color:var(--main);line-height:1.2}
+.why{font-size:13px;color:var(--stop)}
 .me{background:var(--soft);border-radius:10px;padding-inline:6px}
 h1{color:var(--sun);text-align:center;margin:8px 0;font-size:36px}
 h2,h3{margin:0 0 10px}
@@ -62,6 +63,7 @@ input.ok{border-color:var(--go)}
 "use strict";
 const ALL_CATS = ["ארץ","עיר","חי","צומח","דומם","שם של בן","שם של בת","מקצוע","מאכל","אדם מפורסם"];
 const LETTERS = [..."אבגדהוזחטיכלמנסעפצקרשת"];
+const COUNTRIES = `אפגניסטן,אלבניה,אלג'יריה,אנדורה,אנגולה,אנטיגואה וברבודה,ארגנטינה,ארמניה,אוסטרליה,אוסטריה,אזרבייג'ן,איי בהאמה,בהאמה,בחריין,בנגלדש,ברבדוס,בלארוס,בלרוס,בלגיה,בליז,בנין,בהוטן,בוליביה,בוסניה,בוסניה והרצגובינה,בוטסואנה,ברזיל,ברוניי,בולגריה,בורקינה פאסו,בורונדי,קאבו ורדה,כף ורדה,קמבודיה,קמרון,קנדה,צ'אד,צ'ילה,סין,קולומביה,קומורו,קונגו,קוסטה ריקה,קרואטיה,קובה,קפריסין,צ'כיה,דנמרק,ג'יבוטי,דומיניקה,הרפובליקה הדומיניקנית,אקוודור,מצרים,אל סלבדור,גינאה המשוונית,אריתריאה,אסטוניה,אסוואטיני,סווזילנד,אתיופיה,פיג'י,פינלנד,צרפת,גבון,גמביה,גאורגיה,גרוזיה,גרמניה,גאנה,גהאנה,יוון,גרנדה,גואטמלה,גינאה,גינאה ביסאו,גיאנה,האיטי,הונדורס,הונגריה,איסלנד,הודו,אינדונזיה,איראן,עיראק,אירלנד,ישראל,איטליה,ג'מייקה,יפן,ירדן,קזחסטן,קניה,קיריבטי,קוריאה,קוריאה הצפונית,צפון קוריאה,קוריאה הדרומית,דרום קוריאה,קוסובו,כווית,קירגיזסטן,לאוס,לטביה,לבנון,לסוטו,ליבריה,לוב,ליכטנשטיין,ליטא,לוקסמבורג,מדגסקר,מלאווי,מלזיה,האיים המלדיביים,מלדיביים,מאלי,מלטה,איי מרשל,מאוריטניה,מאוריציוס,מקסיקו,מיקרונזיה,מולדובה,מונקו,מונגוליה,מונטנגרו,מרוקו,מוזמביק,מיאנמר,בורמה,נמיביה,נאורו,נפאל,הולנד,ניו זילנד,ניקרגואה,ניז'ר,ניגריה,מקדוניה,צפון מקדוניה,נורווגיה,נורבגיה,עומאן,פקיסטן,פלאו,פלסטין,פנמה,פפואה גינאה החדשה,פרגוואי,פרו,הפיליפינים,פיליפינים,פולין,פורטוגל,קטאר,קטר,רומניה,רוסיה,רואנדה,סנט קיטס ונוויס,סנט לוסיה,סנט וינסנט,סמואה,סן מרינו,סאו טומה ופרינסיפה,ערב הסעודית,סעודיה,סנגל,סרביה,סיישל,סיירה לאון,סינגפור,סלובקיה,סלובניה,איי שלמה,סומליה,דרום אפריקה,דרום סודן,ספרד,סרי לנקה,סודאן,סודן,סורינאם,שוודיה,שבדיה,שווייץ,שוויץ,סוריה,טייוואן,טג'יקיסטן,טנזניה,תאילנד,מזרח טימור,טוגו,טונגה,טרינידד וטובגו,תוניסיה,טורקיה,טורקמניסטן,טובאלו,אוגנדה,אוקראינה,איחוד האמירויות,איחוד האמירויות הערביות,בריטניה,אנגליה,סקוטלנד,ויילס,צפון אירלנד,הממלכה המאוחדת,ארצות הברית,ארה"ב,אמריקה,אורוגוואי,אוזבקיסטן,ונואטו,ותיקן,ונצואלה,וייטנאם,תימן,זמביה,זימבבואה,חוף השנהב,הרפובליקה המרכז אפריקאית,גרינלנד,פוארטו ריקו,הונג קונג`;
 const $ = s => document.querySelector(s);
 const app = $("#app");
 
@@ -77,6 +79,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const clean = s => String(s || "").replace(/[\u0591-\u05C7]/g, "").replace(/["'׳״.,\-־!?]/g, " ").trim().replace(/\s+/g, " ");
 const key = s => clean(s).replace(/ /g, "").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ").replace(/וו/g,"ו").replace(/יי/g,"י");
 const valid = (word, letter) => clean(word).length >= 2 && clean(word)[0] === letter;
+const countryKeys = new Set(COUNTRIES.split(",").map(key));
+// why an answer is rejected automatically ("" = accepted); players can overrule by majority
+function autoBad(state, ci, id){
+  const word = (state.answers[id] || [])[ci] || "", cat = state.cats[ci];
+  if(!valid(word, state.letter)) return "";
+  if(cat === "ארץ") return countryKeys.has(key(word)) ? "" : "אין ארץ כזו (או שגיאת כתיב)";
+  if(cat === "אדם מפורסם" && clean(word).split(" ").length < 2) return "צריך גם שם משפחה";
+  return (state.bad || {})[ci + ":" + id] || "";
+}
 const note = t => $("#net").textContent = t;
 
 /* ---------- network ---------- */
@@ -191,7 +202,7 @@ function onAct(m){
   if(m.type === "leave"){ if(S.players[m.id]){ S.players[m.id].on = false; S.players[m.id].seen = 0; publish(); } return; }
   const isNew = !S.players[m.id], wasOff = !isNew && !S.players[m.id].on;
   if(!addPlayer(m.id, m.name)) return;
-  const open = S.phase === "play" || S.phase === "collect";
+  const open = S.phase === "play" || (S.phase === "collect" && !S.judging);
   if((m.type === "answers" || m.type === "stop") && open && m.round === S.round && Array.isArray(m.words)){
     S.answers[m.id] = S.cats.map((c, i) => String(m.words[i] || "").slice(0, 30));
     if(m.type === "stop" && S.phase === "play" && S.answers[m.id].every(w => valid(w, S.letter))){
@@ -217,7 +228,7 @@ function startRound(){
   const order = Object.entries(S.players).filter(([id, p]) => p.on).sort((a, b) => a[1].order - b[1].order).map(([id]) => id);
   S.turn = S.turn || 0;
   S.picker = order[S.turn++ % order.length];              // a different player every round
-  S.round++; S.answers = {}; S.votes = {}; S.stopper = null; S.letter = "";
+  S.round++; S.answers = {}; S.votes = {}; S.stopper = null; S.letter = ""; S.bad = {}; S.judging = false; S.aiFailed = false;
   S.phase = "pick"; deadline = Date.now() + 15000;
   publish();
 }
@@ -229,9 +240,30 @@ function chooseLetter(letter){
   publish();
 }
 function endRound(){ S.phase = "collect"; deadline = Date.now() + 2500; publish(); }
-function rejected(state, cat, id){
+function outvoted(state, ci, id){
   const others = Object.entries(state.players).filter(([pid, p]) => pid !== id && p.on).length;
-  return ((state.votes[cat + ":" + id] || []).length) >= Math.floor(others / 2) + 1;
+  return ((state.votes[ci + ":" + id] || []).length) >= Math.floor(others / 2) + 1;
+}
+// majority flips the automatic decision, in both directions
+const rejected = (state, ci, id) => autoBad(state, ci, id) ? !outvoted(state, ci, id) : outvoted(state, ci, id);
+async function startJudge(){
+  const round = S.round, items = [], keys = [];
+  S.judging = true; deadline = Date.now() + 25000; publish();
+  S.cats.forEach((c, ci) => {
+    if(c === "ארץ") return;                                   // checked against the country list
+    for(const id of Object.keys(S.answers)){
+      const w = S.answers[id][ci];
+      if(valid(w, S.letter) && !autoBad(S, ci, id)){ items.push({ c, w: clean(w) }); keys.push(ci + ":" + id); }
+    }
+  });
+  let result = null;
+  try{ result = await (await fetch("/api/eretz-judge", { method: "POST", body: JSON.stringify({ items }), signal: AbortSignal.timeout(22000) })).json(); }catch(e){}
+  if(amHost && S && S.phase === "collect" && S.round === round) finishJudge(result, keys);
+}
+function finishJudge(result, keys){
+  S.bad = {}; S.aiFailed = !(result && result.ok);
+  if(!S.aiFailed) for(const b of result.bad) if(keys[b.i]) S.bad[keys[b.i]] = b.why || "לא מתאים לקטגוריה";
+  S.judging = false; S.phase = "review"; publish();
 }
 function points(state){
   const out = {};
@@ -267,7 +299,7 @@ setInterval(() => {
     if(S.phase === "pick" && (now >= deadline || !S.players[S.picker] || !S.players[S.picker].on)) chooseLetter();
     else if(S.phase === "reveal" && now >= deadline){ S.phase = "play"; deadline = now + S.time * 1000; publish(); }
     else if(S.phase === "play" && now >= deadline) endRound();
-    else if(S.phase === "collect" && now >= deadline){ S.phase = "review"; publish(); }
+    else if(S.phase === "collect" && now >= deadline){ if(S.judging) finishJudge(null, []); else startJudge(); }
     else if(changed || now - lastState > 2000) publish();
   } else if(now - lastState > 20000){                       // host is gone: next player takes over
     const next = Object.entries(S.players).filter(([id, p]) => id !== S.hostId && p.on).sort((a, b) => a[1].order - b[1].order)[0];
@@ -440,7 +472,7 @@ function collect(fresh){
   if(!fresh) return;
   sendWords();
   const who = S.stopper && S.players[S.stopper];
-  app.innerHTML = `<div class="card"><h2>${who ? esc(who.name) + " עצר/ה!" : "נגמר הזמן!"}</h2><p>אוספים תשובות...</p></div>`;
+  app.innerHTML = `<div class="card"><h2>${who ? esc(who.name) + " עצר/ה!" : "נגמר הזמן!"}</h2><p>בודקים את התשובות... זה לוקח כמה שניות.</p></div>`;
 }
 function standings(pts){
   const rows = Object.entries(S.players).map(([id, p]) => {
@@ -451,11 +483,12 @@ function standings(pts){
 }
 function review(){
   const pts = points(S), ids = Object.keys(S.players).filter(id => S.answers[id] || S.players[id].on);
-  app.innerHTML = `<div class="card"><h2>בודקים תשובות – האות ${S.letter}</h2><div class="hint">מילה לא אמיתית? לחצו 👎. כשרוב האחרים לוחצים, היא נפסלת.</div></div>` +
+  app.innerHTML = `<div class="card"><h2>בודקים תשובות – האות ${S.letter}</h2><div class="hint">המשחק בודק את התשובות לבד. טעה? 👍 מאשר ו־👎 פוסל, לפי רוב השחקנים האחרים.${S.aiFailed ? " <b>הבדיקה האוטומטית לא זמינה כרגע, בדקו בעצמכם.</b>" : ""}</div></div>` +
     S.cats.map((c, ci) => `<div class="card"><h3>${c}</h3>${ids.map(id => {
       const w = (S.answers[id] || [])[ci] || "", v = S.votes[ci + ":" + id] || [];
-      const btn = id !== myId && valid(w, S.letter) ? `<button class="ghost ${v.includes(myId) ? "on" : ""}" data-c="${ci}" data-t="${id}" aria-label="פסילה">👎 ${v.length || ""}</button>` : "";
-      return `<div class="ans"><span class="who">${esc(S.players[id].name)}</span><span class="word">${w ? esc(w) : "—"}</span>${btn}<span class="pts">${pts[ci + ":" + id] || 0}</span></div>`;
+      const why = autoBad(S, ci, id), struck = why && rejected(S, ci, id);
+      const btn = id !== myId && valid(w, S.letter) ? `<button class="ghost ${v.includes(myId) ? "on" : ""}" data-c="${ci}" data-t="${id}" aria-label="${why ? "אישור" : "פסילה"}">${why ? "👍" : "👎"} ${v.length || ""}</button>` : "";
+      return `<div class="ans"><span class="who">${esc(S.players[id].name)}</span><span class="word">${w ? esc(w) : "—"}${struck ? `<div class="why">${esc(why)}</div>` : ""}</span>${btn}<span class="pts">${pts[ci + ":" + id] || 0}</span></div>`;
     }).join("")}</div>`).join("") + standings(pts) +
     `<div class="card">${amHost ? `<button class="go" id="next">${S.round >= S.rounds ? "לתוצאות הסופיות" : "לסבב הבא"}</button>` : "<p>מחכים שהמארח ימשיך...</p>"}</div>`;
   app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => act("vote", { round: S.round, cat: +b.dataset.c, target: b.dataset.t }));
