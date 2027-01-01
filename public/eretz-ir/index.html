@@ -89,7 +89,7 @@ function connect(onReady){
   note("מתחבר...");
   let first = true;
   const open = () => {
-    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/room/" + code);
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/eretz/" + code);
     ws.onopen = () => {
       note("");
       if(first){ first = false; setTimeout(onReady, 500); }
