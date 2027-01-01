@@ -42,3 +42,4 @@ npm run dev
 ```
 
 Deploying works the same as before (`npm run deploy`, with the `SUPABASE_SERVICE_ROLE_KEY` secret set).
+
