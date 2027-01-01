@@ -52,9 +52,35 @@ export class RoomHub {
   }
 
   // Eretz Ir (/eretz-ir/): each room passes messages between its players.
+  // Players use a WebSocket, or plain HTTP requests on networks that block WebSockets.
   eretzLast = "";
-  eretz(request: Request): Response {
-    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Expected WebSocket", { status: 426 });
+  eretzSeq = 0;
+  eretzLog: { n: number; text: string }[] = [];
+  eretzPass(text: unknown, from?: WebSocket): void {
+    if (typeof text !== "string" || text.length > 100000) return;
+    let message: any;
+    try { message = JSON.parse(text); } catch { return; }
+    if (message?.players) this.eretzLast = text;
+    this.eretzLog.push({ n: ++this.eretzSeq, text });
+    if (this.eretzLog.length > 200) this.eretzLog.shift();
+    for (const other of this.clients) {
+      if (other === from) continue;
+      try { other.send(text); } catch { this.clients.delete(other); }
+    }
+  }
+  async eretz(request: Request): Promise<Response> {
+    const noStore = { headers: { "Cache-Control": "no-store" } };
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      if (request.method === "POST") {
+        this.eretzPass(await request.text());
+        return Response.json({ ok: true }, noStore);
+      }
+      const since = Number(new URL(request.url).searchParams.get("since") ?? -1);
+      // first request, or the room restarted: send only the latest game state
+      const fresh = !(since >= 0 && since <= this.eretzSeq);
+      const messages = fresh ? (this.eretzLast ? [this.eretzLast] : []) : this.eretzLog.filter((m) => m.n > since).map((m) => m.text);
+      return Response.json({ n: this.eretzSeq, messages }, noStore);
+    }
     if (this.clients.size >= 40) return new Response("Room is full", { status: 429 });
     const pair = new WebSocketPair();
     const client = pair[0];
@@ -63,17 +89,7 @@ export class RoomHub {
     this.clients.add(server);
     server.addEventListener("close", () => this.clients.delete(server));
     server.addEventListener("error", () => this.clients.delete(server));
-    server.addEventListener("message", (event: any) => {
-      const text = event.data;
-      if (typeof text !== "string" || text.length > 100000) return;
-      let message: any;
-      try { message = JSON.parse(text); } catch { return; }
-      if (message?.players) this.eretzLast = text;
-      for (const other of this.clients) {
-        if (other === server) continue;
-        try { other.send(text); } catch { this.clients.delete(other); }
-      }
-    });
+    server.addEventListener("message", (event: any) => this.eretzPass(event.data, server));
     if (this.eretzLast) server.send(this.eretzLast);
     return new Response(null, { status: 101, webSocket: client } as any);
   }

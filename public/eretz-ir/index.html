@@ -79,36 +79,69 @@ const valid = (word, letter) => clean(word).length >= 2 && clean(word)[0] === le
 const note = t => $("#net").textContent = t;
 
 /* ---------- network ---------- */
-// one WebSocket per room, served by this same site
-let ws = null, retry = null;
-const online = () => !!ws && ws.readyState === 1;
-const send = msg => { if(online()) ws.send(msg); };
-function disconnect(){ clearTimeout(retry); if(ws){ ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); ws = null; } }
+// A live WebSocket when the network allows it, otherwise ordinary web requests.
+let ws = null, http = false, session = 0, retry = null, outbox = Promise.resolve(), httpOk = false;
+const online = () => http ? httpOk : !!ws && ws.readyState === 1;
+const roomPath = () => "/api/eretz/" + code;
+function send(msg){
+  if(http) outbox = outbox.then(() => fetch(roomPath(), { method: "POST", body: msg, signal: AbortSignal.timeout(8000) })).catch(() => {});
+  else if(online()) ws.send(msg);
+}
+function disconnect(){ session++; http = false; httpOk = false; clearTimeout(retry); if(ws){ ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); ws = null; } }
+function receive(text){
+  let m; try{ m = JSON.parse(text); }catch(err){ return; }
+  if(!m) return;
+  if(m.players) onState(m);
+  else if(amHost) onAct(m);
+}
 function connect(onReady){
   disconnect();
   note("מתחבר...");
-  let first = true;
+  const mine = session;
+  let first = true, opened = false;
+  const ready = () => {
+    note("");
+    if(first){ first = false; setTimeout(onReady, 500); }
+    else if(amHost) publish();
+    else act("join");
+  };
+  const poll = async since => {
+    if(mine !== session) return;
+    try{
+      const r = await fetch(roomPath() + "?since=" + since, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const data = await r.json();
+      if(mine !== session) return;
+      const back = !httpOk; httpOk = true;
+      data.messages.forEach(receive);
+      since = data.n;
+      if(back) ready();
+    }catch(err){
+      if(mine !== session) return;
+      httpOk = false; note("אין חיבור, מנסה שוב...");
+    }
+    retry = setTimeout(() => poll(since), 1000);
+  };
+  const useHttp = () => {
+    if(mine !== session || opened) return;
+    clearTimeout(retry);
+    if(ws){ ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); ws = null; }
+    http = true; poll(-1);
+  };
   const open = () => {
-    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/eretz/" + code);
-    ws.onopen = () => {
-      note("");
-      if(first){ first = false; setTimeout(onReady, 500); }
-      else if(amHost) publish();
-      else act("join");
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + roomPath());
+    ws.onopen = () => { opened = true; clearTimeout(retry); ready(); };
+    ws.onclose = () => {
+      if(!opened){ useHttp(); return; }                 // never worked here: use the backup method
+      note("אין חיבור, מנסה שוב..."); retry = setTimeout(open, 2000);
     };
-    ws.onclose = () => { note("אין חיבור, מנסה שוב..."); retry = setTimeout(open, 2000); };
-    ws.onmessage = e => {
-      let m; try{ m = JSON.parse(e.data); }catch(err){ return; }
-      if(!m) return;
-      if(m.players) onState(m);
-      else if(amHost) onAct(m);
-    };
+    ws.onmessage = e => receive(e.data);
   };
   open();
+  retry = setTimeout(useHttp, 4000);
 }
 // phone back from another app: reconnect at once
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && ws && ws.readyState > 1){ clearTimeout(retry); ws.onclose(); }
+  if(document.visibilityState === "visible" && ws && ws.readyState > 1 && ws.onclose){ clearTimeout(retry); ws.onclose(); }
 });
 function publish(){
   if(!amHost || !S) return;
