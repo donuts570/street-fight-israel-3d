@@ -9,7 +9,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta property="og:title" content="ארץ עיר – בואו לשחק איתי">
 <title>ארץ עיר</title>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
 :root{--bg:#1e1b4b;--card:#fff;--ink:#1e1b4b;--main:#6d28d9;--go:#16a34a;--stop:#dc2626;--sun:#facc15;--soft:#ede9fe}
 *{box-sizing:border-box}
@@ -60,8 +59,6 @@ input.ok{border-color:var(--go)}
 </main>
 <script>
 "use strict";
-const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
-const ROOT = "eretzir-il-v1/";
 const ALL_CATS = ["ארץ","עיר","חי","צומח","דומם","שם של בן","שם של בת","מקצוע","מאכל","אדם מפורסם"];
 const LETTERS = [..."אבגדהוזחטיכלמנסעפצקרשת"];
 const $ = s => document.querySelector(s);
@@ -82,54 +79,49 @@ const valid = (word, letter) => clean(word).length >= 2 && clean(word)[0] === le
 const note = t => $("#net").textContent = t;
 
 /* ---------- network ---------- */
-// all servers at once: the game works as long as one of them is reachable
-let links = [], seenActs = new Set(), netTimer = null;
-const online = () => links.some(c => c.connected);
-const send = (topic, msg, retain) => links.forEach(c => { if(c.connected) c.publish(topic, msg, { qos: 1, retain: !!retain }); });
-function disconnect(){ clearTimeout(netTimer); links.forEach(c => c.end(true)); links = []; }
+// one WebSocket per room, served by this same site
+let ws = null, retry = null;
+const online = () => !!ws && ws.readyState === 1;
+const send = msg => { if(online()) ws.send(msg); };
+function disconnect(){ clearTimeout(retry); if(ws){ ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); ws = null; } }
 function connect(onReady){
-  if(typeof mqtt === "undefined"){ note("לא הצלחתי לטעון את המשחק. בדקו את האינטרנט ורעננו."); return; }
-  note("מתחבר...");
   disconnect();
+  note("מתחבר...");
   let first = true;
-  netTimer = setTimeout(() => { if(!online()) note("אף שרת לא עונה (0 מתוך " + BROKERS.length + "). בדקו את האינטרנט ורעננו."); }, 12000);
-  links = BROKERS.map(url => {
-    const c = mqtt.connect(url, { clientId: "ei_" + myId + rnd(), reconnectPeriod: 3000, connectTimeout: 10000 });
-    c.on("connect", () => {
+  const open = () => {
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/room/" + code);
+    ws.onopen = () => {
       note("");
-      c.subscribe([ROOT + code + "/state", ROOT + code + "/act"], { qos: 1 }, () => {
-        if(first){ first = false; setTimeout(onReady, 1200); }      // give the other servers a moment
-        else if(amHost) publish();
-        else act("join");
-      });
-    });
-    c.on("error", () => {});
-    c.on("close", () => { if(S && !online()) note("אין חיבור, מנסה שוב..."); });
-    c.on("message", (topic, buf) => {
-      let m; try{ m = JSON.parse(buf.toString()); }catch(e){ return; }
+      if(first){ first = false; setTimeout(onReady, 500); }
+      else if(amHost) publish();
+      else act("join");
+    };
+    ws.onclose = () => { note("אין חיבור, מנסה שוב..."); retry = setTimeout(open, 2000); };
+    ws.onmessage = e => {
+      let m; try{ m = JSON.parse(e.data); }catch(err){ return; }
       if(!m) return;
-      if(topic.endsWith("/state")) onState(m);
-      else if(amHost){
-        if(seenActs.has(m.mid)) return;                             // same message from another server
-        seenActs.add(m.mid); if(seenActs.size > 500) seenActs.delete(seenActs.values().next().value);
-        onAct(m);
-      }
-    });
-    return c;
-  });
+      if(m.players) onState(m);
+      else if(amHost) onAct(m);
+    };
+  };
+  open();
 }
+// phone back from another app: reconnect at once
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && ws && ws.readyState > 1){ clearTimeout(retry); ws.onclose(); }
+});
 function publish(){
   if(!amHost || !S) return;
   S.seq++; S.at = Date.now();
   S.msLeft = (S.phase === "play" || S.phase === "collect") ? Math.max(0, deadline - Date.now()) : 0;
   lastState = Date.now();
-  send(ROOT + code + "/state", JSON.stringify(S), true);
+  send(JSON.stringify(S));
   render();
 }
 function act(type, extra){
-  const m = Object.assign({ type, id: myId, name: myName, mid: rnd() }, extra);
+  const m = Object.assign({ type, id: myId, name: myName }, extra);
   if(amHost) onAct(m);
-  else send(ROOT + code + "/act", JSON.stringify(m));
+  else send(JSON.stringify(m));
 }
 function onState(m){
   if(!m || !m.players || typeof m.epoch !== "number") return;
@@ -403,7 +395,6 @@ function end(){
 }
 
 window.addEventListener("pagehide", () => { if(S && !amHost) act("leave"); });
-document.addEventListener("securitypolicyviolation", () => note("המשחק נפתח בתצוגה מקדימה שחוסמת חיבור. פתחו את הקישור בדפדפן."));
 home();
 </script>
 </body>
